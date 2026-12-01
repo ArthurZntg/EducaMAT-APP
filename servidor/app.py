@@ -8,6 +8,7 @@ import hmac
 import os
 import re
 import secrets
+import sys
 import json
 import sqlite3
 import time
@@ -539,9 +540,9 @@ def chamar_openai(mensagens):
             dados = json.loads(r.read())
         return (dados["choices"][0]["message"]["content"] or "").strip() or None
     except urllib.error.HTTPError as e:
-        print("[ERRO OPENAI]", e.code, e.read()[:300], flush=True)
+        print("[ERRO OPENAI]", e.code, e.read()[:300], file=sys.stderr, flush=True)
     except Exception as e:
-        print("[ERRO OPENAI]", type(e).__name__, e, flush=True)
+        print("[ERRO OPENAI]", type(e).__name__, e, file=sys.stderr, flush=True)
     return None
 
 
