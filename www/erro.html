@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EducaMat</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#f3f8f6;color:#14253d;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  h1{margin:0 0 8px} p{margin:0 0 20px;line-height:1.5}
+  button{font:inherit;font-weight:700;background:#ffd23f;color:#14253d;border:2px solid #14253d;border-radius:8px;padding:12px 24px}
+</style></head>
+<body><main>
+  <h1>Sem conexão</h1>
+  <p>O EducaMat precisa de internet para entrar na sua conta.<br>Confira sua conexão e tente de novo.</p>
+  <button type="button" id="tentar">Tentar de novo</button>
+</main>
+<script>
+  document.getElementById("tentar").addEventListener("click", function () {
+    location.replace("__EDUCAMAT_URL__");
+  });
+</script></body></html>

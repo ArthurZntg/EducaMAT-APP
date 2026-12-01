@@ -1,0 +1,4 @@
+educamat.db
+educamat.db-*
+.segredo
+__pycache__/

@@ -1,0 +1,55 @@
+name: Gerar app Android (APK)
+
+# Como usar: GitHub → aba Actions → "Gerar app Android (APK)" → Run workflow.
+# Antes, crie a variável EDUCAMAT_URL em Settings → Secrets and variables → Actions → Variables
+# com o endereço do seu site hospedado (https://...). Veja LEIA-ME-APP.md.
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      EDUCAMAT_URL: ${{ vars.EDUCAMAT_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir o endereço do site
+        run: |
+          if [ -z "$EDUCAMAT_URL" ]; then
+            echo "::error::Crie a variável EDUCAMAT_URL (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Colocar o endereço do site nas telas locais do app
+        run: sed -i "s|__EDUCAMAT_URL__|${EDUCAMAT_URL%/}|g" www/index.html www/erro.html
+
+      - name: Criar o projeto Android
+        run: npx cap add android
+
+      - name: Gerar os ícones do app
+        continue-on-error: true
+        run: npx @capacitor/assets generate --android
+
+      - name: Sincronizar
+        run: npx cap sync android
+
+      - name: Compilar o APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: educamat-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

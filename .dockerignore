@@ -1,0 +1,10 @@
+.git
+node_modules
+android
+ios
+www
+worker
+educamat-pronto-github-pages
+servidor/educamat.db*
+servidor/.segredo
+servidor/__pycache__
