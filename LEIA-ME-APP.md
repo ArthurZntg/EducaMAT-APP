@@ -1,65 +1,62 @@
 # EducaMat como app (Android) + servidor hospedado
 
-O app é uma janela nativa que abre o EducaMat hospedado. Por isso ele tem **tudo** da versão com servidor:
-login, Minha conta, recuperação de senha por e-mail, banco de dados e histórico de testes.
+O app é uma janela nativa que abre o EducaMat hospedado em **https://arthur007kk.pythonanywhere.com**.
+Por isso ele tem **tudo** da versão com servidor: login, Minha conta, recuperação de senha, banco de dados e histórico de testes.
 O banco e as regras de segurança ficam no servidor, nunca no celular.
 
 ```
-Celular (app Android)  ──internet──▶  Servidor Flask + banco SQLite (hospedado)  ──▶  e-mail (SMTP)
+Celular (app Android)  ──internet──▶  https://arthur007kk.pythonanywhere.com  (Flask + banco SQLite)
 ```
 
-## Passo 1: colocar o servidor no ar (Render)
+## Servidor (PythonAnywhere, plano gratuito)
 
-1. Suba este projeto para um repositório seu no GitHub (a raiz do repositório é a pasta que tem o `Dockerfile`).
-2. Em https://render.com, escolha **New → Blueprint** e aponte para o repositório. Ele lê o `render.yaml`.
-3. Preencha as variáveis de e-mail no painel (veja a seção "E-mail" abaixo).
-4. Espere o deploy. O Render dá um endereço como `https://educamat.onrender.com`. Abra no navegador e confira se o site funciona e se dá para criar conta.
+Já está no ar. Para atualizar o código depois de mudanças no GitHub:
+1. PythonAnywhere → **Consoles → Bash**: `cd ~/EducaMAT-APP && git pull`
+2. Aba **Web** → botão verde **Reload**.
 
-**Custo:** o banco SQLite precisa de um disco persistente, e no Render isso só existe no plano pago (cerca de US$ 7 por mês).
-Sem disco, **todas as contas somem a cada novo deploy**, por isso não use o plano gratuito para o banco de verdade.
-Alternativas com disco persistente: Fly.io (volume) e Railway (volume). O `Dockerfile` serve para qualquer um deles;
-nesse caso, defina `EDUCAMAT_DB` com o caminho do volume e `EDUCAMAT_SEGREDO` com uma chave longa e secreta.
+O WSGI (aba Web → *WSGI configuration file*) deve ter:
+```python
+import os, sys
+sys.path.insert(0, "/home/Arthur007kk/EducaMAT-APP/servidor")
+os.environ["EDUCAMAT_HTTPS"] = "1"
+os.environ["EDUCAMAT_PROXY"] = "1"
+# os.environ["OPENAI_API_KEY"] = "..."   # opcional: precisa de crédito na OpenAI
+from app import app as application
+```
 
-### E-mail (recuperação de senha)
-Defina no painel: `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_SENHA` e `SMTP_DE`.
-Exemplo com Gmail: `smtp.gmail.com`, seu Gmail e uma **senha de app** (Conta Google → Segurança → Senhas de app).
-Sem `SMTP_HOST`, o código aparece só no log do servidor e nenhum e-mail é enviado.
+**Plano gratuito:** é preciso entrar na aba **Web** uma vez por mês e apertar **"Run until 1 month from today"**, senão o site é desligado.
+Neste plano a recuperação de senha por e-mail não funciona (o PythonAnywhere gratuito não envia e-mail).
 
-### Chave da OpenAI (plano de estudo com IA)
-Esta é a forma mais fácil: **a chave é só um campo no painel do Render**, sem mexer em código.
-1. Crie uma chave em https://platform.openai.com/api-keys.
-2. **Defina um limite de gasto** em platform.openai.com (Billing → Limits). É a sua proteção contra uso excessivo.
-3. No Render: seu serviço → **Environment** → **Add Environment Variable** → nome `OPENAI_API_KEY`, valor a sua chave → **Save Changes**. O servidor reinicia sozinho.
+### Chave da OpenAI (opcional)
+Coloque a linha `os.environ["OPENAI_API_KEY"] = "sua-chave"` no arquivo WSGI, dê **Save** e **Reload**. Sem crédito na conta da OpenAI, o botão aparece mas dá erro.
+Nunca coloque a chave no GitHub. Se ela aparecer em print ou chat, apague-a em platform.openai.com/api-keys e crie outra.
 
-Pronto: depois do diagnóstico aparece o botão "Gerar plano de estudo com IA". Sem a chave, o botão simplesmente não aparece.
-A chave fica só no servidor (o site e o app nunca a veem), e cada aluno logado pode gerar até 10 planos por hora.
-O modelo padrão é `gpt-4o-mini`; para trocar, crie a variável `OPENAI_MODEL`.
+## Gerar o app Android (APK) sem instalar nada no computador
 
-## Passo 2: gerar o app Android (APK) sem instalar nada no computador
+1. No GitHub, aba **Actions** → **Gerar app Android (APK)** (na lista da esquerda, não *pages build and deployment*) → **Run workflow**.
+2. Espere a bolinha ficar verde (uns 5 a 10 minutos) e abra a execução. O passo **"Mostrar o endereço que o app vai usar"** confirma o endereço.
+3. Baixe o arquivo **educamat-apk** (um zip com `app-debug.apk`).
+4. **Desinstale o app antigo** do celular e instale o novo. O APK de teste é assinado com uma chave diferente a cada execução, e o Android recusa instalar por cima.
+5. O Android pede para permitir "instalar apps de fontes desconhecidas".
 
-1. No GitHub, abra o repositório → **Settings → Secrets and variables → Actions → aba Variables → New repository variable**.
-   - Nome: `EDUCAMAT_URL`
-   - Valor: o endereço do Passo 1, com `https://` e sem barra no final.
-2. Abra a aba **Actions** → **Gerar app Android (APK)** → **Run workflow**.
-3. Quando terminar (uns 5 a 10 minutos), abra a execução e baixe o arquivo **educamat-apk** (um zip com `app-debug.apk`).
-4. Passe o `.apk` para o celular Android e abra. O Android pede para permitir "instalar apps de fontes desconhecidas".
-
-Se o endereço do servidor mudar, rode o workflow de novo para gerar um APK novo.
+O endereço do site está gravado em `.github/workflows/android.yml` (linha `EDUCAMAT_URL`), em `capacitor.config.js` e nas telas de `www/`. Se mudar de servidor, troque nos três.
+Atualizações do site (código novo no servidor) chegam ao app sozinhas: **não é preciso gerar outro APK**. Só gere outro se mudar o endereço, o ícone ou a configuração do app.
 
 ## iPhone
-Abra o endereço do servidor no Safari → botão de compartilhar → **Adicionar à Tela de Início**. Funciona como app, com o mesmo login e banco.
-App nativo de iPhone (App Store) exige um Mac com Xcode e conta Apple Developer (US$ 99 por ano).
+Abra https://arthur007kk.pythonanywhere.com no Safari → botão de compartilhar → **Adicionar à Tela de Início**.
+App nativo de iPhone (App Store) exige um Mac com Xcode e conta Apple Developer.
 
 ## Testar no computador (opcional)
 ```bash
 pip install -r servidor/requirements.txt
 python3 servidor/app.py          # http://localhost:5000
 ```
-Para o emulador Android falar com esse servidor local: `EDUCAMAT_URL=http://10.0.2.2:5000 npx cap add android && npx cap open android` (precisa do Android Studio).
+
+## Outras hospedagens
+O `Dockerfile` e o `render.yaml` servem para hospedar no Render (plano pago, por causa do disco do banco), Railway ou Fly.io. Se mudar de servidor, troque o endereço no app (veja acima) e gere um APK novo.
 
 ## Limites desta versão
-- O APK gerado é de **teste (debug)**: serve para instalar direto no celular, mas **não** pode ser publicado na Play Store.
-  Para a loja é preciso um pacote assinado (release `.aab`) e uma conta Google Play (taxa única de US$ 25).
+- O APK é de **teste (debug)**: instala direto no celular, mas **não** pode ser publicado na Play Store. Para a loja é preciso um pacote assinado (release `.aab`) e uma conta Google Play (taxa única de US$ 25).
 - O app precisa de internet (as contas ficam no servidor). Sem conexão aparece uma tela de aviso com o botão "Tentar de novo".
 - Os avisos de notificação do site não funcionam dentro do app Android (o botão fica escondido); no navegador continuam funcionando.
-- Se você também usa o GitHub Pages, ele não roda mais este site (precisa do servidor). O site passa a ser o endereço do Passo 1.
+- O endereço `arthurzntg.github.io/EducaMAT-APP` (GitHub Pages) **não tem servidor**: não use para login.

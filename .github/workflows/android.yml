@@ -1,8 +1,7 @@
 name: Gerar app Android (APK)
 
 # Como usar: GitHub → aba Actions → "Gerar app Android (APK)" → Run workflow.
-# Antes, crie a variável EDUCAMAT_URL em Settings → Secrets and variables → Actions → Variables
-# com o endereço do seu site hospedado (https://...). Veja LEIA-ME-APP.md.
+# O endereço do site fica gravado aqui embaixo (EDUCAMAT_URL). Para mudar de servidor, edite esta linha.
 on:
   workflow_dispatch:
 
@@ -10,16 +9,12 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      EDUCAMAT_URL: ${{ vars.EDUCAMAT_URL }}
+      EDUCAMAT_URL: https://arthur007kk.pythonanywhere.com
     steps:
       - uses: actions/checkout@v4
 
-      - name: Conferir o endereço do site
-        run: |
-          if [ -z "$EDUCAMAT_URL" ]; then
-            echo "::error::Crie a variável EDUCAMAT_URL (Settings > Secrets and variables > Actions > Variables)."
-            exit 1
-          fi
+      - name: Mostrar o endereço que o app vai usar
+        run: echo "O app vai abrir ${EDUCAMAT_URL}"
 
       - uses: actions/setup-node@v4
         with:
@@ -32,9 +27,6 @@ jobs:
 
       - name: Instalar dependências
         run: npm install
-
-      - name: Colocar o endereço do site nas telas locais do app
-        run: sed -i "s|__EDUCAMAT_URL__|${EDUCAMAT_URL%/}|g" www/index.html www/erro.html
 
       - name: Criar o projeto Android
         run: npx cap add android
