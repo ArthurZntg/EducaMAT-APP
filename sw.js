@@ -1,5 +1,5 @@
 /* ============ SERVICE WORKER do EducaMat ============ */
-const NOME_CACHE = "educamat-v5";
+const NOME_CACHE = "educamat-v6";
 const ARQUIVOS = [
   "./", "index.html", "estilo.css", "manifest.json",
   "js/questoes.js", "js/modelo.js", "js/sessao.js", "js/notificacoes.js", "js/conta.js", "js/ia.js", "js/app.js", "js/login.js",

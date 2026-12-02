@@ -18,13 +18,13 @@ async function api(metodo, caminho, dados) {
       body: dados === undefined ? undefined : JSON.stringify(dados)
     });
     const json = await resposta.json().catch(function () { return null; });
-    if (!json) return { ok: false, mensagem: "Resposta inesperada do servidor." };
+    if (!json) return { ok: false, mensagem: "Resposta inesperada do servidor (código " + resposta.status + ")." };
     if (!resposta.ok && json.ok !== false) json.ok = false;
     if (json.usuario !== undefined) usuarioAtual = json.usuario;
     if (json.ia !== undefined) iaAtiva = json.ia;
     return json;
   } catch (erro) {
-    return { ok: false, mensagem: "Não foi possível falar com o servidor. Confira se ele está ligado." };
+    return { ok: false, mensagem: "Não foi possível falar com o servidor (" + (erro && erro.name || "erro") + ": " + (erro && erro.message || "sem detalhe") + "). Confira sua internet e se o servidor está ligado." };
   }
 }
 
